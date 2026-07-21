@@ -2,97 +2,150 @@ import { useEffect, useState } from "react";
 import { FaFilter } from "react-icons/fa";
 import api from "../api/axios";
 
-const FilterSidebar = ({ filters, setFilters }) => {
+const FilterSidebar = ({ filters, setFilters, categories, sizes }) => {
+  // const [sizes, setSizes] = useState([]);
+  // const [categories, setCategories] = useState([]);
+  // const [loading, setLoading] = useState(true);
 
-  const handleChange = (e) => {
-    setFilters({ ...filters, [e.target.name]: e.target.value });
+  // Handle change
+  const handleChange = (name, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-    const [sizes, setSizes] = useState([]);
-    const [categories, setCategories] = useState([]);
+  // Reset filters
+  const clearFilters = () => {
+    setFilters({
+      category: "",
+      gender: "",
+      size: "",
+      min_price: "",
+      max_price: "",
+      rating: "",
+    });
+  };
 
-  useEffect(() => {
-    // Fetch sizes from backend
-    api.get("/product/sizes/") // replace with your URL
-      .then(res => setSizes(res.data))
-      .catch(err => console.error(err));
-  }, []);
+  // Fetch data
+  // useEffect(() => {
+  //   setLoading(true);
 
-    useEffect(() => {
-    // Fetch sizes from backend
-    api.get("/product/category/") // replace with your URL
-      .then(res => setCategories(res.data))
-      .catch(err => console.error(err));
-  }, []);
+  //   Promise.all([
+  //     api.get("/product/sizes/"),
+  //     api.get("/product/category/"),
+  //   ])
+  //     .then(([sizesRes, categoriesRes]) => {
+  //       setSizes(sizesRes.data);
+  //       setCategories(categoriesRes.data);
+  //     })
+  //     .catch((err) => console.error(err))
+  //     .finally(() => setLoading(false));
+  // }, []);
 
   return (
-    <div className="col-span-12 md:col-span-2 p-4 bg-base-200 rounded-lg">
-      <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
-        <FaFilter /> Filters
-      </h2>
-      {/* Category */}
-       <select
-      name="category"
-      className="select select-bordered w-full mb-3"
-      onChange={handleChange}
-    >
-      <option value="">All Categories</option>
-      {categories.map((category) => (
-        <option key={category.name} value={category.name}>{category.name}</option>
-      ))}
-    </select>
+    <div className="col-span-12 md:col-span-3 p-4 bg-base-200 rounded-xl sticky top-4 h-fit shadow-md lg:mt-10">
 
-      {/* Gender */}
-      <select
-        name="gender"
-        className="select select-bordered w-full mb-3"
-        onChange={handleChange}
-      >
-        <option value="">All Genders</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-      </select>
+      {/* Header */}
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-bold flex items-center gap-2">
+          <FaFilter /> Filters
+        </h2>
+        <button onClick={clearFilters} className="btn btn-xs btn-outline">
+          Clear
+        </button>
+      </div>
 
-      {/* Size */}
-       <select
-      name="size"
-      className="select select-bordered w-full mb-3"
-      onChange={handleChange}
-    >
-      <option value="">All Sizes</option>
-      {sizes.map((size) => (
-        <option key={size} value={size}>{size}</option>
-      ))}
-    </select>
+      <>
+        {/* Category */}
+        <div className="mb-4">
+          <p className="font-semibold mb-2">Category</p>
+          <div className="space-y-1">
+            {categories.map((cat) => (
+              <label key={cat.name} className="cursor-pointer flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="category"
+                  className="radio radio-primary"
+                  checked={filters.category === cat.name}
+                  onChange={() => handleChange("category", cat.name)}
+                />
+                <span>{cat.name}</span>
+              </label>
+            ))}
+          </div>
+        </div>
 
-      {/* Price */}
-      <input
-        type="number"
-        name="min_price"
-        placeholder="Min Price"
-        className="input input-bordered w-full mb-3"
-        onChange={handleChange}
-      />
-      <input
-        type="number"
-        name="max_price"
-        placeholder="Max Price"
-        className="input input-bordered w-full mb-3"
-        onChange={handleChange}
-      />
+        {/* Gender */}
+        <div className="mb-4">
+          <p className="font-semibold mb-2">Gender</p>
+          <div className="flex gap-2">
+            {["male", "female"].map((g) => (
+              <button
+                key={g}
+                className={`btn btn-sm ${filters.gender === g ? "btn-primary" : "btn-outline"
+                  }`}
+                onClick={() => handleChange("gender", g)}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      {/* Rating */}
-      <select
-        name="rating"
-        className="select select-bordered w-full"
-        onChange={handleChange}
-      >
-        <option value="">All Ratings</option>
-        <option value="1">1 ★+</option>
-        <option value="2">2 ★+</option>
-        <option value="3">3 ★+</option>
-        <option value="4">4 ★+</option>
-      </select>
+        {/* Size */}
+        <div className="mb-4">
+          <p className="font-semibold mb-2">Size</p>
+          <div className="flex flex-wrap gap-2">
+            {sizes.map((size) => (
+              <button
+                key={size}
+                className={`btn btn-sm ${filters.size === size ? "btn-primary" : "btn-outline"
+                  }`}
+                onClick={() => handleChange("size", size)}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Price Range */}
+        <div className="mb-4">
+          <p className="font-semibold mb-2">Price Range</p>
+
+          <input
+            type="range"
+            min="0"
+            max="5000"
+            className="range range-primary"
+            value={filters.max_price || 0}
+            onChange={(e) => handleChange("max_price", e.target.value)}
+          />
+
+          <div className="flex justify-between text-sm mt-1">
+            <span>0</span>
+            <span>{filters.max_price || 0}</span>
+          </div>
+        </div>
+
+        {/* Rating */}
+        <div className="mb-2">
+          <p className="font-semibold mb-2">Rating</p>
+          <div className="rating">
+            {[1, 2, 3, 4, 5].map((r) => (
+              <input
+                key={r}
+                type="radio"
+                name="rating"
+                className="mask mask-star-2 bg-orange-400"
+                checked={filters.rating == r}
+                onChange={() => handleChange("rating", r)}
+              />
+            ))}
+          </div>
+        </div>
+      </>
     </div>
   );
 };

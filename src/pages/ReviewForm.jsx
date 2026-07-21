@@ -39,7 +39,7 @@ const ReviewForm = ({ productId }) => {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-6 p-6 bg-white shadow-md rounded-lg">
+    <div className="max-w-md mx-auto mt-6 p-6 bg-white  rounded-lg">
       <h2 className="text-xl font-semibold mb-4">Write a Review</h2>
       {message && (
         <div className="alert alert-info mb-4">{message}</div>

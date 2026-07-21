@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api from "../api/axios";
 import { Link, useNavigate } from "react-router";
+import Swal from "sweetalert2";
 
 const Signup = () => {
   const [form, setForm] = useState({
@@ -21,10 +22,15 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res =await api.post("/user/signup/", form);
+      const res = await api.post("/user/signup/", form);
       localStorage.setItem("access", res.data.access);
       localStorage.setItem("refresh", res.data.refresh);
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      Swal.fire({
+        title: "Welcome to StyleHaat!",
+        icon: "success",
+        draggable: true
+      });
       navigate("/");
     } catch (err) {
       console.error(err.response.data);
@@ -33,7 +39,7 @@ const Signup = () => {
   };
 
   return (
- <div className="min-h-screen flex items-center justify-center bg-base-200 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-base-200 px-4">
       <div className="card w-full max-w-md bg-base-100 shadow-xl">
         <div className="card-body">
           <h2 className="text-2xl font-bold text-center mb-4">

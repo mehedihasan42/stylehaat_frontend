@@ -6,29 +6,32 @@ import CartPage from './components/CartPage'
 import Signup from './pages/Signup'
 import Login from './pages/Login'
 import PaymentMessage from './pages/PaymentMessage'
-import Orders from './pages/Orders'
 import CheckoutPage from './components/CheckoutPage'
 import MyOrders from './pages/MyOrders'
 import PaymentCalcel from './pages/PaymentCalcel'
 import PaymentFail from './pages/PaymentFail'
+import PrivateRoute from './common/PrivateRoute'
+import Profile from './pages/Profile'
 
 function App() {
 
   return (
-   <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Products />} />
-        <Route path="/products/:slug" element={<ProductDetails />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/order-list" element={<MyOrders />} />
-        <Route path="/payment-message" element={<PaymentMessage />} />
-        <Route path="/orders" element={<Orders />} />
-        <Route path="/payment-failed" element={<PaymentFail />} />
-        <Route path="/payment-cancelled" element={<PaymentCalcel />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/login" element={<Login />} />
-      </Routes>
+    <BrowserRouter>
+      <div className='max-w-11/12 mx-auto'>
+        <Routes>
+          <Route path="/" element={<Products />} />
+          <Route path="/products/:slug" element={<ProductDetails />} />
+          <Route path="/cart" element={<PrivateRoute><CartPage /></PrivateRoute>} />
+          <Route path="/checkout" element={<PrivateRoute><CheckoutPage /></PrivateRoute>} />
+          <Route path="/order-list" element={<PrivateRoute><MyOrders /></PrivateRoute>} />
+          <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+          <Route path="/payment-message" element={<PaymentMessage />} />
+          <Route path="/payment-failed" element={<PaymentFail />} />
+          <Route path="/payment-cancelled" element={<PaymentCalcel />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+        </Routes>
+      </div>
     </BrowserRouter>
   )
 }

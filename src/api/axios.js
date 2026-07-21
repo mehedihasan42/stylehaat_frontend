@@ -1,14 +1,25 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: "http://localhost:8000",
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.request.use(config => {
+  const publicUrls = ['/product/products/'];
+
+  const url = config.url || "";
+
+  const isPublic = publicUrls.some(publicUrl =>
+    url.startsWith(publicUrl)
+  );
+
+  if (!isPublic) {
+    const token = localStorage.getItem("access");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
+
   return config;
 });
 
@@ -27,7 +38,7 @@ api.interceptors.response.use(
         const refresh = localStorage.getItem("refresh");
 
         const res = await axios.post(
-          "http://127.0.0.1:8000/api/user/login/refresh/",
+          "http://localhost:8000/user/login/refresh/",
           { refresh }
         );
 
